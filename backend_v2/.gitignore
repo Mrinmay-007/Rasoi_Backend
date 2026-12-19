@@ -1,0 +1,10 @@
+.env
+.env.example
+.venv/
+__pycache__/
+.pytest_cache/
+admin/uploads/
+*.db
+requirements-dev.txt
+requirements.lock.txt
+tests
