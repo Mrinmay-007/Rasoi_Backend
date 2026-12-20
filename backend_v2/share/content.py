@@ -13,7 +13,7 @@ EDITABLE_KEYS = ("brand", "contact", "hero", "benefits", "banner", "orderModes",
 # Empty shapes only (structure, no wording). Until the owner fills a section in, it is simply empty.
 EMPTY: dict = {
     "brand": {"name": "", "tagline": "", "themeLabel": ""},
-    "contact": {"primary": "", "alternate": "", "whatsappNumber": "", "upiId": ""},
+    "contact": {"primary": "", "alternate": "", "orderSmsNumber": "", "upiId": ""},
     "hero": {"eyebrow": "", "titleLines": [], "subtitle": ""},
     "benefits": [],
     "banner": "",

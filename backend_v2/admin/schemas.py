@@ -192,8 +192,10 @@ class BrandSetting(BaseModel):
 class ContactSetting(BaseModel):
     primary: str = Field(pattern=PHONE_RE)
     alternate: str = Field(default="", pattern=r"^([0-9+\-\s]{8,15})?$")
-    whatsappNumber: str = Field(default="", pattern=r"^[0-9]{10,15}$")
-    upiId: str = Field(default="", max_length=100)
+    # mobile number that receives each new order as an SMS (the customer's phone sends it); empty = use `primary`
+    orderSmsNumber: str = Field(default="", pattern=r"^([0-9+\-\s]{8,15})?$")
+    # where the customer's "Pay with UPI" button sends the money, e.g. name@okaxis
+    upiId: str = Field(default="", pattern=r"^([A-Za-z0-9._-]{2,64}@[A-Za-z][A-Za-z0-9.-]{1,63})?$")
 
 
 class HeroSetting(BaseModel):

@@ -70,6 +70,7 @@ class OrderTrackOut(BaseModel):
     mode: str
     is_delivery: bool
     payment_method: str
+    payment_status: str
     total: int
     rider_name: str
     rider_phone: str

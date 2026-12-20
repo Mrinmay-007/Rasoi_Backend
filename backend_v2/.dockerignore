@@ -3,3 +3,6 @@
 __pycache__
 .pytest_cache
 admin/uploads
+*.db
+*.db-shm
+*.db-wal
