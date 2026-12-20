@@ -192,7 +192,8 @@ class BrandSetting(BaseModel):
 class ContactSetting(BaseModel):
     primary: str = Field(pattern=PHONE_RE)
     alternate: str = Field(default="", pattern=r"^([0-9+\-\s]{8,15})?$")
-    whatsappNumber: str = Field(pattern=r"^[0-9]{10,15}$")
+    whatsappNumber: str = Field(default="", pattern=r"^[0-9]{10,15}$")
+    upiId: str = Field(default="", max_length=100)
 
 
 class HeroSetting(BaseModel):
