@@ -1,5 +1,7 @@
 from datetime import datetime, timezone
+import os
 from typing import Annotated, Any, Literal, Optional
+# from dotenv import load_dotenv
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, TypeAdapter, computed_field, field_validator
 
@@ -8,10 +10,15 @@ from share.status import allowed_next
 PHONE_RE = r"^[0-9+\-\s]{8,15}$"
 SLUG_RE = r"^[a-z0-9]+(-[a-z0-9]+)*$"
 USERNAME_RE = r"^[a-z0-9_.-]{3,60}$"
+
+mode_label_max = os.getenv("MODE_LABEL_MAX")
+payment_label_max = os.getenv("PAYMENT_LABEL_MAX")
+password_min = os.getenv("PASSWORD_MIN")
 # One set of limits shared with the customer order form (user_app/schemas.py), so a saved option can always be ordered.
-MODE_LABEL_MAX = 40
-PAYMENT_LABEL_MAX = 60
-PASSWORD_MIN = 12
+# load_dotenv()  # loads variables from .env into the environment
+PASSWORD_MIN = int(password_min) if password_min is not None else 6
+PAYMENT_LABEL_MAX = int(payment_label_max) if payment_label_max is not None else 60
+MODE_LABEL_MAX = int(mode_label_max) if mode_label_max is not None else 40
 
 
 class LoginIn(BaseModel):

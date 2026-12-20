@@ -9,3 +9,5 @@ requirements-dev.txt
 requirements.lock.txt
 tests
 conftest2.py
+a.py
+.vscode
