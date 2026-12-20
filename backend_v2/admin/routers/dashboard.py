@@ -44,9 +44,17 @@ def _compute(db: Session) -> StatsOut:
             total_revenue += int(rev)
     pending = sum(n for s, n in by_status.items() if s not in FINAL)
 
-    local_day = cast(func.timezone("UTC", Order.created_at, type_=DateTime) + offset, Date)
+    if db.bind.dialect.name == "sqlite":
+        total_minutes = get_settings().tz_offset_minutes
+        sign = "+" if total_minutes >= 0 else "-"
+        hours, minutes = divmod(abs(total_minutes), 60)
+        sqlite_offset = f"{sign}{hours:02d}:{minutes:02d}"
+        local_day = func.strftime("%Y-%m-%d", Order.created_at, sqlite_offset)
+    else:
+        local_day = cast(func.timezone("UTC", Order.created_at, type_=DateTime) + offset, Date)
     per_day = {
-        d: (n, int(rev)) for d, n, rev in db.execute(
+        (date.fromisoformat(d) if isinstance(d, str) else d): (n, int(rev))
+        for d, n, rev in db.execute(
             select(local_day, func.count(), func.coalesce(func.sum(Order.total), 0))
             .where(Order.created_at >= window_start_utc, Order.status != cancelled).group_by(local_day))
     }

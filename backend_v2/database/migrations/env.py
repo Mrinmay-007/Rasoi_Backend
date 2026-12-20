@@ -12,16 +12,19 @@ LOCK_ID = 727_001  # any fixed number; makes two servers starting together run m
 
 def run_migrations_online() -> None:
     with engine.connect() as connection:
-        connection.execute(text("SELECT pg_advisory_lock(:id)"), {"id": LOCK_ID})
-        connection.commit()
+        is_postgresql = engine.dialect.name == "postgresql"
+        if is_postgresql:
+            connection.execute(text("SELECT pg_advisory_lock(:id)"), {"id": LOCK_ID})
+            connection.commit()
         try:
             context.configure(connection=connection, target_metadata=Base.metadata, compare_type=True)
             with context.begin_transaction():
                 context.run_migrations()
         finally:
-            connection.rollback()
-            connection.execute(text("SELECT pg_advisory_unlock(:id)"), {"id": LOCK_ID})
-            connection.commit()
+            if is_postgresql:
+                connection.rollback()
+                connection.execute(text("SELECT pg_advisory_unlock(:id)"), {"id": LOCK_ID})
+                connection.commit()
 
 
 if context.is_offline_mode():

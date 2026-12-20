@@ -108,7 +108,9 @@ def create_order(db: Session, body: OrderIn, idem_key: str | None) -> tuple[Orde
         except IntegrityError as e:
             db.rollback()
             name = _constraint(e)
-            if "idempotency" in name and idem_key and (old := find_by_key(db, idem_key)) is not None:  # concurrent double-tap
+            if idem_key and (
+                "idempotency" in name or db.bind.dialect.name == "sqlite"
+            ) and (old := find_by_key(db, idem_key)) is not None:  # concurrent double-tap
                 return _replay(old, fingerprint)
             if "code" not in name:
                 raise HTTPException(409, "Could not save the order, please try again")

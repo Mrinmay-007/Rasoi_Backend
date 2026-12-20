@@ -1,6 +1,6 @@
 # Rasoi Express backend
 
-One FastAPI server that serves both the customer app and the admin panel, on one PostgreSQL database.
+One FastAPI server that serves both the customer app and the admin panel, on SQLite or PostgreSQL.
 
 ```
 backend/
@@ -49,7 +49,7 @@ payment method.
 
 ```bash
 pip install -r requirements-dev.txt
-pytest   # defaults to postgresql://postgres:postgres@localhost:5432/rasoi_test
+pytest   # defaults to sqlite:///./rasoi_test.db
 ```
 
 Tests delete and rebuild every table, so they only run against a database whose name contains `test`.

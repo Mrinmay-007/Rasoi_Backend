@@ -6,7 +6,7 @@ class Base(DeclarativeBase):
 
 
 def normalise_url(url: str) -> str:
-    """Accept hosting-provider PostgreSQL URLs (postgres:// or postgresql://) and select the psycopg 3 driver."""
+    """Normalise PostgreSQL hosting URLs and leave SQLite URLs unchanged."""
     for old in ("postgres://", "postgresql://"):
         if url.startswith(old):
             return "postgresql+psycopg://" + url[len(old):]

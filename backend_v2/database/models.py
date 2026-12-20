@@ -96,7 +96,12 @@ class Order(Base):
         CheckConstraint("payment_status IN ('pending','paid','refunded')", name="ck_order_payment_status"),
         Index("ix_orders_created_at", "created_at"),
         Index("ix_orders_status_created", "status", "created_at"),
-        Index("ix_orders_live_created", "created_at", postgresql_where=text("archived_at IS NULL")),
+        Index(
+            "ix_orders_live_created",
+            "created_at",
+            sqlite_where=text("archived_at IS NULL"),
+            postgresql_where=text("archived_at IS NULL"),
+        ),
     )
 
 

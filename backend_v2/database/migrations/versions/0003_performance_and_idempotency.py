@@ -18,9 +18,13 @@ depends_on = None
 
 def upgrade() -> None:
     op.add_column("orders", sa.Column("payload_hash", sa.String(64), nullable=True))
-    op.execute("CREATE EXTENSION IF NOT EXISTS pg_trgm")
-    for col in ("code", "customer_name", "phone"):
-        op.execute(f"CREATE INDEX IF NOT EXISTS ix_orders_{col}_trgm ON orders USING gin ({col} gin_trgm_ops)")
+    if op.get_bind().dialect.name == "postgresql":
+        op.execute("CREATE EXTENSION IF NOT EXISTS pg_trgm")
+        for col in ("code", "customer_name", "phone"):
+            op.execute(f"CREATE INDEX IF NOT EXISTS ix_orders_{col}_trgm ON orders USING gin ({col} gin_trgm_ops)")
+    else:
+        for col in ("code", "customer_name", "phone"):
+            op.execute(f"CREATE INDEX IF NOT EXISTS ix_orders_{col} ON orders ({col})")
     op.execute("CREATE INDEX IF NOT EXISTS ix_orders_live_created ON orders (created_at) WHERE archived_at IS NULL")
     op.execute("CREATE INDEX IF NOT EXISTS ix_order_items_dish_id ON order_items (dish_id)")
 
