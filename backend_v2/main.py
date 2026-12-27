@@ -8,7 +8,7 @@ import time
 from contextlib import asynccontextmanager
 
 import anyio.to_thread
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Request,Header
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
@@ -28,6 +28,23 @@ from database.session import SessionLocal, engine
 from share.config import BACKEND_DIR, get_settings
 from user_app.routers import menu
 from user_app.routers import orders as customer_orders
+
+
+
+
+import os
+import secrets
+import sqlite3
+import tempfile
+from contextlib import closing
+
+# from fastapi import Header, HTTPException
+from fastapi.responses import FileResponse
+from starlette.background import BackgroundTask
+
+DB_PATH = "rasoi.db"  # change to your database file
+EXPORT_KEY = "mysecret123"
+
 
 log = logging.getLogger("rasoi")
 s = get_settings()
@@ -154,6 +171,16 @@ def ready():
         raise HTTPException(status_code=503, detail="Database unavailable")  # details stay in the logs
     return {"status": "ready"}
 
+
+@app.get("/export/db")
+def export_db(x_export_key: str = Header(default="")):
+    if not EXPORT_KEY or not secrets.compare_digest(x_export_key.encode(), EXPORT_KEY.encode()):
+        raise HTTPException(status_code=403, detail="Wrong or missing export key")
+    fd, path = tempfile.mkstemp(suffix=".db")
+    os.close(fd)
+    with closing(sqlite3.connect(DB_PATH)) as src, closing(sqlite3.connect(path)) as dst:
+        src.backup(dst)
+    return FileResponse(path, filename="backup.db", background=BackgroundTask(os.remove, path))
 
 class SPAStaticFiles(StaticFiles):
     """Serves a built single-page app: hashed files under /assets are cached for a year, everything else is
