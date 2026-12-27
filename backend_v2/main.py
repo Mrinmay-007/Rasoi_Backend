@@ -42,10 +42,6 @@ from contextlib import closing
 from fastapi.responses import FileResponse
 from starlette.background import BackgroundTask
 
-DB_PATH = "rasoi.db"  # change to your database file
-EXPORT_KEY = "mysecret123"
-
-
 log = logging.getLogger("rasoi")
 s = get_settings()
 
@@ -138,7 +134,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=s.cors_list,
     allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE"],
-    allow_headers=["Authorization", "Content-Type", "Idempotency-Key", "If-None-Match"],
+    allow_headers=["Authorization", "Content-Type", "Idempotency-Key", "If-None-Match", "X-Export-Key"],
     expose_headers=["X-Total-Count", "ETag"],
 )
 
@@ -174,11 +170,18 @@ def ready():
 
 @app.get("/export/db")
 def export_db(x_export_key: str = Header(default="")):
-    if not EXPORT_KEY or not secrets.compare_digest(x_export_key.encode(), EXPORT_KEY.encode()):
+    if not s.export_key or not secrets.compare_digest(x_export_key.encode(), s.export_key.encode()):
         raise HTTPException(status_code=403, detail="Wrong or missing export key")
+    if engine.url.get_backend_name() != "sqlite":
+        raise HTTPException(status_code=501, detail="Database export is only supported for SQLite")
+
+    database = engine.url.database
+    if not database or database == ":memory:":
+        raise HTTPException(status_code=500, detail="SQLite database file is unavailable")
+
     fd, path = tempfile.mkstemp(suffix=".db")
     os.close(fd)
-    with closing(sqlite3.connect(DB_PATH)) as src, closing(sqlite3.connect(path)) as dst:
+    with closing(sqlite3.connect(database)) as src, closing(sqlite3.connect(path)) as dst:
         src.backup(dst)
     return FileResponse(path, filename="backup.db", background=BackgroundTask(os.remove, path))
 

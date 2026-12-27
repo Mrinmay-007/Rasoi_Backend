@@ -35,6 +35,7 @@ class Settings(BaseSettings):
     jwt_expire_minutes: int = 60 * 8
     bootstrap_username: str = "owner"  # first owner account, created once when the admins table is empty
     bootstrap_password: str = ""
+    export_key: str = "mysecret123"
 
     # --- dish photos ---
     cloudinary_cloud_name: str = ""
